@@ -47,6 +47,12 @@ Each case runs as a dependency graph: the four document reads run **in parallel*
 
 Limits: the reviewer name is self-declared (a real system needs login and roles); the speedup is for this machine only.
 
+## Review dashboard (`src/dashboard.py`, no install needed)
+```
+python -m src.dashboard --inbox sample\inbox --state state
+```
+Open http://127.0.0.1:8000, press **Process inbox**, pick a case, read the findings, extracted fields, draft email and audit trail, then approve / reject / request documents. Approving a case with high-severity findings is blocked until a note is written. It uses only the Python standard library and listens on your own computer only (127.0.0.1). The reviewer name is self-declared: there is no login, so this is a demo of the workflow, not a production system. An end-to-end test drives it over real HTTP (`tests/test_core.py`).
+
 ## Portfolio scale (`bigdata/`)
 A batch engine applies the same rules to a whole loan portfolio, one partition at a time (each partition holds complete applications), so memory stays flat as data grows.
 ```
@@ -86,4 +92,4 @@ Packet folder = `application.pdf`, `salary_slip.pdf`, `bank_statement.csv`, opti
 To use a live model: `set LLM_PROVIDER=gemini`, `set LLM_MODEL=<model name>`, `set LLM_API_KEY=<your key>` (never commit the key), then run the API.
 
 ## Folder
-`bigdata/` generate, batch, spark_job · `src/` orchestrator, benchmark, schemas, synth, readers, extract, validate, outputs, pipeline, watch, evaluate · `api/main.py` · `mcp_server.py` · `tests/` · `sample/` · `reports/` · `Dockerfile` · `.github/workflows/ci.yml`
+`bigdata/` generate, batch, spark_job · `src/` dashboard, orchestrator, benchmark, schemas, synth, readers, extract, validate, outputs, pipeline, watch, evaluate · `api/main.py` · `mcp_server.py` · `tests/` · `sample/` · `reports/` · `Dockerfile` · `.github/workflows/ci.yml`

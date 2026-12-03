@@ -98,7 +98,8 @@ async def process_case(folder, state_dir, pool, mode="rules"):
     case_id = os.path.basename(os.path.normpath(folder)); st = {"case_id": case_id, "status": "PROCESSING", "audit": []}; _event(st, "received", folder=folder)
     results, trace = await run_graph(case_graph(folder, mode), pool)
     findings = results["validate"]; dec = decide(findings)
-    st.update(decision=decision_label(dec), findings=findings, trace=trace, email_draft=draft_email(results["read_application"].get("applicant_name"), findings))
+    st.update(decision=decision_label(dec), findings=findings, trace=trace,
+              extracted={"application": results["read_application"], "salary_slip": results.get("read_salary_slip"), "agreement": results.get("read_agreement"), "bank_salary_credits": results.get("read_bank")}, email_draft=draft_email(results["read_application"].get("applicant_name"), findings))
     st["status"] = "READY" if dec == "READY_FOR_REVIEW" else "AWAITING_HUMAN"
     _event(st, "checks_complete", decision=dec, findings=[f["code"] for f in findings]); _event(st, "paused_for_human" if st["status"] == "AWAITING_HUMAN" else "auto_ready")
     save(state_dir, st); return st
@@ -131,8 +132,8 @@ def pending(state_dir):
     return [s for s in out if s["status"] == "AWAITING_HUMAN"]
 
 
-async def process_batch(folders, state_dir, workers=2, mode="rules"):
-    Pool = ThreadPoolExecutor if mode == "llm" else ProcessPoolExecutor      # network-bound -> threads, CPU-bound -> processes
+async def process_batch(folders, state_dir, workers=2, mode="rules", kind=None):
+    Pool = ThreadPoolExecutor if (kind == "thread" or mode == "llm") else ProcessPoolExecutor      # network-bound -> threads, CPU-bound -> processes
     with Pool(max_workers=workers) as pool:
         return await asyncio.gather(*(process_case(f, state_dir, pool, mode) for f in folders))
 

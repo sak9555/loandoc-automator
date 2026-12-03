@@ -165,3 +165,31 @@ def test_mcp_review_tools_registered():
     import asyncio, mcp_server
     names = {t.name for t in asyncio.run(mcp_server.mcp.list_tools())}
     assert {"submit_case", "list_pending_reviews", "review_case"} <= names
+
+
+# ---- dashboard server (standard library; tested over real HTTP) ----
+def test_dashboard_end_to_end(tmp_path):
+    import http.client, json, threading
+    from http.server import ThreadingHTTPServer
+    from src.dashboard import make_handler
+    from src.synth import make_agreement, write_agreement
+    inbox = tmp_path / "inbox"; rng = np.random.default_rng(6)
+    for i, f in enumerate([[], ["income_inflated"]]):
+        p = make_packet(rng, f); write_packet(p, str(inbox / f"c{i}")); write_agreement(make_agreement(rng, p), str(inbox / f"c{i}"))
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(str(inbox), str(tmp_path / "state"), str(tmp_path / "none.json"))); port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    def call(method, path, body=None):
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=20); c.request(method, path, json.dumps(body) if body is not None else None, {"Content-Type": "application/json"})
+        r = c.getresponse(); return r.status, r.read().decode()
+    try:
+        assert call("GET", "/")[0] == 200 and "LoanDoc Review" in call("GET", "/")[1]
+        assert json.loads(call("POST", "/api/run")[1])["processed"] == 2
+        cases = json.loads(call("GET", "/api/cases")[1]); risky = next(c for c in cases if "income_inflated" in c["findings"])["case_id"]
+        assert call("POST", f"/api/cases/{risky}/review", {"action": "approve", "reviewer": "Asha", "note": ""})[0] == 400      # note required
+        code, body = call("POST", f"/api/cases/{risky}/review", {"action": "approve", "reviewer": "Asha", "note": "Verified income proof by phone"})
+        assert code == 200 and json.loads(body)["status"] == "APPROVED"
+        detail = json.loads(call("GET", f"/api/cases/{risky}")[1]); assert detail["extracted"]["application"]["applicant_name"]            # reviewer can see what was read
+        assert call("GET", "/api/cases/..%2F..%2Fetc")[0] == 404 and call("GET", "/api/portfolio")[0] == 404
+        assert json.loads(call("POST", "/api/run")[1])["processed"] == 0                                                          # nothing reprocessed
+    finally:
+        srv.shutdown()

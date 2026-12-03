@@ -1,9 +1,34 @@
 """Partitioned batch engine: applies the LoanDoc rules to millions of rows, one partition at a time (constant memory), vectorised with pandas.
   python -m bigdata.batch data reports/portfolio.json
 The rules are the same numbers as src/validate.py; tests/test_bigdata.py checks that both implementations agree."""
-import glob, json, os, resource, sys, time
+import glob, json, os, sys, time
 import numpy as np, pandas as pd
 from src.validate import INCOME_TOL, BANK_TOL, MAX_SLIP_AGE_DAYS, PENALTY_LIMIT, LATE_FEE_LIMIT
+
+def peak_memory_mb():
+    """Peak memory of this process in MB. Works on Linux/macOS (resource) and Windows (psapi via ctypes); returns None if it cannot be measured."""
+    try:
+        import resource
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return round(peak / (1024 * 1024) if sys.platform == "darwin" else peak / 1024)
+    except ImportError:
+        pass
+    try:
+        import ctypes
+        from ctypes import wintypes
+        class PMC(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD)] + [(n, ctypes.c_size_t) for n in (
+                "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]
+        k32, ps = ctypes.windll.kernel32, ctypes.windll.psapi
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        ps.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+        pmc = PMC(); pmc.cb = ctypes.sizeof(pmc)
+        if not ps.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb):
+            return None
+        return round(pmc.PeakWorkingSetSize / (1024 * 1024))
+    except Exception:
+        return None
+
 
 FLAGS = ["income_inflated", "stale_slip", "salary_not_in_bank", "agreement_principal_mismatch", "high_prepayment_penalty", "high_late_fee", "floating_rate_no_cap"]
 
@@ -37,7 +62,7 @@ def main(data_dir, out_path):
                 s = store.setdefault(int(name) if key == "employer_id" else name, [0, 0]); s[0] += len(g); s[1] += int(g.high.sum())
     secs = time.time() - t0
     out = {"data": "SYNTHETIC portfolio", "applications": n_apps, "total_rows": n_rows, "seconds": round(secs, 1), "rows_per_second": int(n_rows / secs),
-           "peak_memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), "flag_counts": tot,
+           "peak_memory_mb": peak_memory_mb(), "flag_counts": tot,
            "flag_rates_pct": {k: round(100 * v / n_apps, 2) for k, v in tot.items()}, "escalated_to_officer": escal,
            "monthly_escalation_rate_pct": {m: round(100 * v[1] / v[0], 2) for m, v in sorted(by_month.items())}}
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True); json.dump(out, open(out_path, "w"), indent=2); print(json.dumps(out, indent=2))

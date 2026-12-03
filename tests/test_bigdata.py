@@ -23,3 +23,11 @@ def test_vectorised_rules_match_rowwise_rules():
 def test_partition_has_complete_applications():
     apps, tx = make_partition(np.random.default_rng(1), 100, 500)
     assert set(tx.app_id) == set(apps.app_id) and apps.app_id.is_unique
+
+
+def test_memory_measurement_never_crashes_when_resource_module_is_missing(monkeypatch):
+    """Windows has no `resource` module; the batch job must still run."""
+    import sys
+    from bigdata import batch
+    monkeypatch.setitem(sys.modules, "resource", None)          # makes `import resource` raise ImportError, like on Windows
+    assert batch.peak_memory_mb() is None or batch.peak_memory_mb() > 0

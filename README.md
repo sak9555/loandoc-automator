@@ -5,12 +5,6 @@
 Automates the first-pass review of a loan file: reads the application form, salary slip, bank statement and **loan agreement**, cross-checks them, extracts and risk-flags the agreement's key clauses, and produces a decision, an Excel checklist and a draft email to the customer. Built to show **GenAI used safely in a fintech workflow**: the LLM reads documents, but plain rules make every decision.
 
 > All data here is **synthetic** (invented names, PANs and employers). No real customer documents were used.
-
-## How it works
-```
-packet folder -> readers -> extractor -> Pydantic schema -> grounding guard -> rule validators -> decision + checklist + email
-                          (rules OR LLM)                     (drops invented values)   (LLM never decides)
-```
 ## Screenshots
 
 | Review queue | Portfolio analytics |
@@ -22,6 +16,13 @@ packet folder -> readers -> extractor -> Pydantic schema -> grounding guard -> r
 | ![System quality](screenshots/03_system_quality.png) | ![Audit log](screenshots/04_audit_log.png) |
 
 All data shown is synthetic.
+
+## How it works
+```
+packet folder -> readers -> extractor -> Pydantic schema -> grounding guard -> rule validators -> decision + checklist + email
+                          (rules OR LLM)                     (drops invented values)   (LLM never decides)
+```
+
 - **Two extractors, one interface.** `RuleExtractor` (regex, offline) and `LLMExtractor` (Gemini / Anthropic / OpenAI over REST; set `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`). The LLM must return JSON that validates against a Pydantic schema; invalid answers are retried with the error message.
 - **Grounding guard.** Any extracted value that does not literally appear in the document text is dropped, so a model cannot invent a field that reaches the checks.
 - **Deterministic checks:** name match (tolerates case, initials, surname-first), PAN match, employer match, declared income vs slip, slip vs bank salary credits, slip freshness, missing documents.

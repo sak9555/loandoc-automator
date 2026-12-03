@@ -11,6 +11,17 @@ Automates the first-pass review of a loan file: reads the application form, sala
 packet folder -> readers -> extractor -> Pydantic schema -> grounding guard -> rule validators -> decision + checklist + email
                           (rules OR LLM)                     (drops invented values)   (LLM never decides)
 ```
+## Screenshots
+
+| Review queue | Portfolio analytics |
+|---|---|
+| ![Review queue](screenshots/01_review_queue.png) | ![Portfolio](screenshots/02_portfolio.png) |
+
+| System quality | Audit log |
+|---|---|
+| ![System quality](screenshots/03_system_quality.png) | ![Audit log](screenshots/04_audit_log.png) |
+
+All data shown is synthetic.
 - **Two extractors, one interface.** `RuleExtractor` (regex, offline) and `LLMExtractor` (Gemini / Anthropic / OpenAI over REST; set `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`). The LLM must return JSON that validates against a Pydantic schema; invalid answers are retried with the error message.
 - **Grounding guard.** Any extracted value that does not literally appear in the document text is dropped, so a model cannot invent a field that reaches the checks.
 - **Deterministic checks:** name match (tolerates case, initials, surname-first), PAN match, employer match, declared income vs slip, slip vs bank salary credits, slip freshness, missing documents.

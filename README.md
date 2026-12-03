@@ -47,11 +47,17 @@ Each case runs as a dependency graph: the four document reads run **in parallel*
 
 Limits: the reviewer name is self-declared (a real system needs login and roles); the speedup is for this machine only.
 
-## Review dashboard (`src/dashboard.py`, no install needed)
+## Review dashboard (`src/dashboard.py` + `src/dashboard.html`, no install needed)
 ```
 python -m src.dashboard --inbox sample\inbox --state state
 ```
-Open http://127.0.0.1:8000, press **Process inbox**, pick a case, read the findings, extracted fields, draft email and audit trail, then approve / reject / request documents. Approving a case with high-severity findings is blocked until a note is written. It uses only the Python standard library and listens on your own computer only (127.0.0.1). The reviewer name is self-declared: there is no login, so this is a demo of the workflow, not a production system. An end-to-end test drives it over real HTTP (`tests/test_core.py`).
+Open http://127.0.0.1:8000 and press **Process inbox**. Four tabs:
+- **Review queue**: KPI tiles, search and status filters, severity-tagged findings, a timeline showing the parallel processing steps, extracted fields, the draft customer email, the audit trail, and approve / reject / request-documents. Approving a case with high-severity findings is blocked until a note is written.
+- **Portfolio analytics**: results of the 200k-application batch run as a ranked bar chart and a monthly escalation line chart (hover for values, "Table view" for the numbers).
+- **System quality**: detection rates, false alarms, the unseen-wording safety net, orchestrator speed-up and the honest limits, read from `reports/*.json`.
+- **Audit log**: every event across all cases, newest first, filterable.
+
+Light and dark themes (follows your system, with a toggle). Standard library only; listens on 127.0.0.1 only. The reviewer name is self-declared (no login), so this demonstrates the workflow and is not a production system. An end-to-end test drives it over real HTTP.
 
 ## Portfolio scale (`bigdata/`)
 A batch engine applies the same rules to a whole loan portfolio, one partition at a time (each partition holds complete applications), so memory stays flat as data grows.

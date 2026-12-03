@@ -1,0 +1,122 @@
+{
+  "case_id": "case_risky_agreement",
+  "status": "APPROVED",
+  "audit": [
+    {
+      "ts": "2026-12-03T05:58:24+00:00",
+      "event": "received",
+      "folder": "sample\\inbox\\case_risky_agreement"
+    },
+    {
+      "ts": "2026-12-03T05:58:24+00:00",
+      "event": "checks_complete",
+      "decision": "ESCALATE_TO_OFFICER",
+      "findings": [
+        "agreement_principal_mismatch",
+        "high_prepayment_penalty",
+        "high_late_fee",
+        "floating_rate_no_cap"
+      ]
+    },
+    {
+      "ts": "2026-12-03T05:58:24+00:00",
+      "event": "paused_for_human"
+    },
+    {
+      "ts": "2026-12-03T06:09:44+00:00",
+      "event": "human_review",
+      "action": "approve",
+      "reviewer": "sakshi kothule",
+      "note": "Income proof checked"
+    }
+  ],
+  "decision": "ESCALATE_TO_OFFICER",
+  "findings": [
+    {
+      "code": "agreement_principal_mismatch",
+      "severity": "high",
+      "message": "Principal in the agreement differs from the amount applied for.",
+      "evidence": {
+        "agreement": 880000.0,
+        "application": 1100000.0
+      }
+    },
+    {
+      "code": "high_prepayment_penalty",
+      "severity": "medium",
+      "message": "Prepayment penalty 6% is above 4%.",
+      "evidence": {}
+    },
+    {
+      "code": "high_late_fee",
+      "severity": "medium",
+      "message": "Late fee 3% per month is above 2%.",
+      "evidence": {}
+    },
+    {
+      "code": "floating_rate_no_cap",
+      "severity": "medium",
+      "message": "Floating interest rate with no cap clause.",
+      "evidence": {}
+    }
+  ],
+  "trace": {
+    "read_application": {
+      "start": 0.0011,
+      "end": 0.2367
+    },
+    "read_salary_slip": {
+      "start": 0.0011,
+      "end": 0.2466
+    },
+    "read_bank": {
+      "start": 0.0012,
+      "end": 0.2485
+    },
+    "read_agreement": {
+      "start": 0.0012,
+      "end": 0.2657
+    },
+    "validate": {
+      "start": 0.2657,
+      "end": 0.2667
+    }
+  },
+  "extracted": {
+    "application": {
+      "applicant_name": "Gaikwad Rohan",
+      "pan": "JWJRE5934B",
+      "employer": "Sunrise Textiles Ltd",
+      "declared_monthly_income": 70000.0,
+      "loan_amount": 1100000.0,
+      "existing_emi": 11000.0,
+      "application_date": "2026-12-02"
+    },
+    "salary_slip": {
+      "employee_name": "Rohan Gaikwad",
+      "pan": "JWJRE5934B",
+      "employer": "Sunrise Textiles Ltd",
+      "pay_month": "2026-11",
+      "gross_salary": 70000.0,
+      "net_salary": 62320.0
+    },
+    "agreement": {
+      "borrower": "Rohan Gaikwad",
+      "principal": 880000.0,
+      "interest_rate_pct": 14.68,
+      "rate_type": "floating",
+      "tenure_months": 60,
+      "prepayment_penalty_pct": 6.0,
+      "late_fee_pct_per_month": 3.0,
+      "has_rate_cap": false,
+      "has_personal_guarantee": false,
+      "has_cross_default": false
+    },
+    "bank_salary_credits": [
+      62320.0,
+      62320.0,
+      62320.0
+    ]
+  },
+  "email_draft": "Subject: Documents needed for your loan application\n\nDear Gaikwad Rohan,\n\nWe reviewed your documents and need a few clarifications:\n1. The loan amount in the agreement differs from your application. Please confirm the amount.\n\nThank you,\nLoan Operations\n"
+}

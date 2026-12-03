@@ -1,0 +1,139 @@
+{
+  "case_id": "case_income_and_name",
+  "status": "APPROVED",
+  "audit": [
+    {
+      "ts": "2026-12-03T05:58:24+00:00",
+      "event": "received",
+      "folder": "sample\\inbox\\case_income_and_name"
+    },
+    {
+      "ts": "2026-12-03T05:58:24+00:00",
+      "event": "checks_complete",
+      "decision": "ESCALATE_TO_OFFICER",
+      "findings": [
+        "name_mismatch",
+        "income_inflated",
+        "high_prepayment_penalty",
+        "high_late_fee",
+        "floating_rate_no_cap",
+        "cross_default"
+      ]
+    },
+    {
+      "ts": "2026-12-03T05:58:24+00:00",
+      "event": "paused_for_human"
+    },
+    {
+      "ts": "2026-12-03T06:01:10+00:00",
+      "event": "human_review",
+      "action": "approve",
+      "reviewer": "sakshi kothule",
+      "note": "Income proof checked by phone"
+    }
+  ],
+  "decision": "ESCALATE_TO_OFFICER",
+  "findings": [
+    {
+      "code": "name_mismatch",
+      "severity": "high",
+      "message": "Applicant name differs between application and salary slip.",
+      "evidence": {
+        "application": "Meera Joshi",
+        "slip": "Suresh Deshmukh"
+      }
+    },
+    {
+      "code": "income_inflated",
+      "severity": "high",
+      "message": "Declared income is more than 10% above gross salary on the slip.",
+      "evidence": {
+        "declared": 200400.0,
+        "slip_gross": 143000.0
+      }
+    },
+    {
+      "code": "high_prepayment_penalty",
+      "severity": "medium",
+      "message": "Prepayment penalty 5% is above 4%.",
+      "evidence": {}
+    },
+    {
+      "code": "high_late_fee",
+      "severity": "medium",
+      "message": "Late fee 3% per month is above 2%.",
+      "evidence": {}
+    },
+    {
+      "code": "floating_rate_no_cap",
+      "severity": "medium",
+      "message": "Floating interest rate with no cap clause.",
+      "evidence": {}
+    },
+    {
+      "code": "cross_default",
+      "severity": "low",
+      "message": "Agreement contains a cross-default clause.",
+      "evidence": {}
+    }
+  ],
+  "trace": {
+    "read_application": {
+      "start": 0.0012,
+      "end": 0.1871
+    },
+    "read_salary_slip": {
+      "start": 0.0013,
+      "end": 0.1974
+    },
+    "read_bank": {
+      "start": 0.0013,
+      "end": 0.1985
+    },
+    "read_agreement": {
+      "start": 0.0013,
+      "end": 0.2246
+    },
+    "validate": {
+      "start": 0.2247,
+      "end": 0.2488
+    }
+  },
+  "extracted": {
+    "application": {
+      "applicant_name": "Meera Joshi",
+      "pan": "EEPJM3074Y",
+      "employer": "Zenith Pharma Private Limited",
+      "declared_monthly_income": 200400.0,
+      "loan_amount": 250000.0,
+      "existing_emi": 2000.0,
+      "application_date": "2026-12-02"
+    },
+    "salary_slip": {
+      "employee_name": "Suresh Deshmukh",
+      "pan": "EEPJM3074Y",
+      "employer": "Zenith Pharma Private Limited",
+      "pay_month": "2026-11",
+      "gross_salary": 143000.0,
+      "net_salary": 119970.0
+    },
+    "agreement": {
+      "borrower": "Suresh Deshmukh",
+      "principal": 250000.0,
+      "interest_rate_pct": 10.28,
+      "rate_type": "floating",
+      "tenure_months": 48,
+      "prepayment_penalty_pct": 5.0,
+      "late_fee_pct_per_month": 3.0,
+      "has_rate_cap": false,
+      "has_personal_guarantee": false,
+      "has_cross_default": true
+    },
+    "bank_salary_credits": [
+      119970.0,
+      119970.0,
+      119970.0
+    ]
+  },
+  "email_draft": "Subject: Documents needed for your loan application\n\nDear Meera Joshi,\n\nWe reviewed your documents and need a few clarifications:\n1. The name on your application and salary slip differ. Please confirm your full name as per PAN.\n2. The monthly income on your application is higher than your salary slip shows. Please confirm or share additional income proof.\n\nThank you,\nLoan Operations\n"
+}

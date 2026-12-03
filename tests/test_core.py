@@ -189,6 +189,9 @@ def test_dashboard_end_to_end(tmp_path):
         code, body = call("POST", f"/api/cases/{risky}/review", {"action": "approve", "reviewer": "Asha", "note": "Verified income proof by phone"})
         assert code == 200 and json.loads(body)["status"] == "APPROVED"
         detail = json.loads(call("GET", f"/api/cases/{risky}")[1]); assert detail["extracted"]["application"]["applicant_name"]            # reviewer can see what was read
+        audit = json.loads(call("GET", "/api/audit")[1]); assert any(e["event"] == "human_review" and e["reviewer"] == "Asha" for e in audit) and audit == sorted(audit, key=lambda e: e["ts"], reverse=True)
+        summary = next(c for c in json.loads(call("GET", "/api/cases")[1]) if c["case_id"] == risky); assert summary["severity"]["high"] >= 1
+        assert call("GET", "/api/metrics")[0] == 200
         assert call("GET", "/api/cases/..%2F..%2Fetc")[0] == 404 and call("GET", "/api/portfolio")[0] == 404
         assert json.loads(call("POST", "/api/run")[1])["processed"] == 0                                                          # nothing reprocessed
     finally:

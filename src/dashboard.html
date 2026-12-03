@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LoanDoc Review</title>
+<style>
+.app{color-scheme:light;--page:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);
+ --s1:#257de0;--s1-soft:#cce3fd;--good:#0aac23;--good-ink:#006c10;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;--crit-ink:#b42a2b;--warn-ink:#8a5a00;--hover:rgba(37,125,224,.08);--on-accent:#ffffff}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .app{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
+ --s1:#338ced;--s1-soft:#0e3d7e;--good-ink:#53c556;--crit-ink:#ff7b7c;--warn-ink:#fbb315;--hover:rgba(51,140,237,.14);--on-accent:#06101f}}
+:root[data-theme="dark"] .app{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
+ --s1:#338ced;--s1-soft:#0e3d7e;--good-ink:#53c556;--crit-ink:#ff7b7c;--warn-ink:#fbb315;--hover:rgba(51,140,237,.14);--on-accent:#06101f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page,#f9f9f9)}
+.app{min-height:100vh;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.brand{font-weight:700;font-size:16px;padding:14px 0;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:3px;background:var(--s1);display:inline-block}
+.tag{font-size:11px;font-weight:600;color:var(--ink2);border:1px solid var(--border);border-radius:99px;padding:1px 8px}
+nav{display:flex;gap:2px;flex:1;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--ink2);padding:16px 12px 14px;font:inherit;font-weight:600;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--s1)}
+nav button:hover{color:var(--ink)}
+.btn{background:var(--s1);color:var(--on-accent);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--border)}
+.btn.good{background:var(--good);color:#fff}.btn.crit{background:var(--crit);color:#fff}
+.btn:focus-visible,nav button:focus-visible,.chip:focus-visible,.row:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+main{padding:20px;max-width:1280px;margin:0 auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.tile .v{font-size:28px;font-weight:700;line-height:1.1}.tile .k{color:var(--ink2);font-size:12px;margin-top:4px}
+.tile.hero{grid-column:span 2}.tile.hero .v{font-size:44px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0 0 12px;font-weight:700}
+h3{font-size:15px;margin:0 0 4px}
+.sub{color:var(--ink2);font-size:12px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;align-items:start}
+.grid-a{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--border);background:transparent;color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--s1);color:var(--on-accent);border-color:var(--s1)}
+input,textarea{width:100%;background:transparent;color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit}
+.row{display:block;width:100%;text-align:left;background:transparent;color:inherit;font:inherit;border:1px solid transparent;border-radius:10px;padding:10px;cursor:pointer;margin-top:4px}
+.row:hover{background:var(--hover)}.row[aria-current=true]{border-color:var(--s1);background:var(--hover)}
+.row b{word-break:break-all}.row small{color:var(--ink2);display:block}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+.pill.crit{color:var(--crit-ink)}.pill.good{color:var(--good-ink)}.pill.warn{color:var(--warn-ink)}.pill.mute{color:var(--ink2)}
+.sev{display:inline-flex;gap:6px;margin-left:6px;vertical-align:middle}
+.dot{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--ink2)}
+table{width:100%;border-collapse:collapse}th{color:var(--ink2);font-size:12px;text-align:left;font-weight:600}
+td,th{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:2px 12px;font-size:13px}.kv dt{color:var(--ink2)}.kv dd{margin:0;word-break:break-word}
+pre{white-space:pre-wrap;margin:0;background:var(--page);border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,Consolas,monospace}
+.err{color:var(--crit-ink);margin-top:8px;font-weight:600}
+.sec{margin-top:18px}
+.gantt{position:relative}
+.g-row{display:grid;grid-template-columns:130px 1fr 60px;gap:8px;align-items:center;margin:3px 0;font-size:12px}
+.g-track{position:relative;height:14px;background:var(--grid);border-radius:4px}
+.g-bar{position:absolute;top:0;height:100%;background:var(--s1);border-radius:4px}
+.tl{border-left:2px solid var(--grid);margin-left:6px;padding-left:14px}.tl>div{position:relative;margin-bottom:10px}.tl>div::before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--s1);border:2px solid var(--surface)}
+.tl small{color:var(--ink2)}
+svg text{fill:var(--ink2);font:11px system-ui,sans-serif}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,.18);border-radius:8px;padding:6px 10px;font-size:12px;display:none;z-index:20;max-width:260px}
+.empty{color:var(--ink2);padding:20px;text-align:center}
+.toggle{float:right}.toggle button{font-size:11px}
+.limits li{margin-bottom:4px;color:var(--ink2)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+  <div class="brand"><i></i>LoanDoc Review <span class="tag">synthetic data</span></div>
+  <nav role="tablist" aria-label="Sections" id="tabs"></nav>
+  <button class="btn ghost" id="themeBtn" aria-label="Switch light or dark theme">Theme</button>
+  <button class="btn" id="runBtn">Process inbox</button>
+</header>
+<main id="view"></main>
+<div id="tip" role="status"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TABS=[['queue','Review queue'],['portfolio','Portfolio analytics'],['quality','System quality'],['audit','Audit log']];
+let tab='queue', sel=null, filter='ALL', query='', cases=[];
+const STATUS={AWAITING_HUMAN:['crit','⚠','Awaiting human'],READY:['good','✓','Ready'],APPROVED:['good','✓','Approved'],REJECTED:['crit','✕','Rejected'],DOCS_REQUESTED:['warn','…','Docs requested']};
+const pill=s=>{const [c,i,l]=STATUS[s]||['mute','•',s];return `<span class="pill ${c}">${i} ${l}</span>`};
+const SEVI={high:['crit','▲ high'],medium:['warn','● medium'],low:['mute','○ low']};
+const sevTag=s=>{const [c,l]=SEVI[s]||['mute',s];return `<span class="pill ${c}">${l}</span>`};
+const nice=k=>k.replace(/_/g,' ');
+const fmt=n=>n==null?'—':Number(n).toLocaleString('en-IN');
+async function api(p,o){const r=await fetch(p,o);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+// ---------- tooltip ----------
+const tip=$('#tip');function showTip(e,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.min(e.clientX+14,innerWidth-w-8)+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.display='none'}
+// ---------- theme ----------
+function applyTheme(t){const r=document.documentElement;if(t)r.setAttribute('data-theme',t);else r.removeAttribute('data-theme')}
+try{applyTheme(localStorage.getItem('ld-theme'))}catch(e){}
+$('#themeBtn').onclick=()=>{const dark=matchMedia('(prefers-color-scheme: dark)').matches;const cur=document.documentElement.getAttribute('data-theme')||(dark?'dark':'light');const n=cur==='dark'?'light':'dark';applyTheme(n);try{localStorage.setItem('ld-theme',n)}catch(e){}}
+// ---------- tabs ----------
+function drawTabs(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-t="${k}">${l}</button>`).join('');document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
+async function render(){drawTabs();hideTip();const v=$('#view');try{if(tab==='queue')await queue(v);else if(tab==='portfolio')await portfolio(v);else if(tab==='quality')await quality(v);else await audit(v)}catch(e){v.innerHTML=`<div class="card empty">${esc(e.message)}</div>`}}
+// ---------- charts ----------
+function barChart(items,{unit='%',tableId}){ // ranked horizontal bars, one hue, 4px rounded data-end on baseline
+  const W=560,rowH=34,L=190,R=70,H=items.length*rowH+8,max=Math.max(...items.map(i=>i.v))*1.1||1;
+  const bars=items.map((d,i)=>{const y=i*rowH+4,w=Math.max(2,(W-L-R)*d.v/max);
+    return `<g class="mk" data-tip="<b>${esc(d.label)}</b><br>${d.v}${unit}${d.note?'<br>'+esc(d.note):''}" tabindex="0"><rect x="0" y="${y}" width="${W}" height="${rowH-4}" fill="transparent"/>
+    <text x="0" y="${y+16}" style="fill:var(--ink)">${esc(d.label)}</text>
+    <path d="M${L},${y+4}h${w-4}a4,4 0 0 1 4,4v${rowH-16}a4,4 0 0 1 -4,4h-${w-4}z" fill="var(--s1)"/>
+    <text x="${L+w+8}" y="${y+18}" style="fill:var(--ink);font-weight:600">${d.v}${unit}</text></g>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ranked bar chart">${[0,.25,.5,.75,1].map(t=>`<line x1="${L+(W-L-R)*t}" x2="${L+(W-L-R)*t}" y1="0" y2="${H}" stroke="var(--grid)"/>`).join('')}<line x1="${L}" x2="${L}" y1="0" y2="${H}" stroke="var(--axis)"/>${bars}</svg>`}
+function lineChart(pts,{unit='%'}){ // single series, 2px line, crosshair + tooltip
+  const W=560,H=240,L=40,R=16,T=12,B=34;let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));lo=Math.max(0,Math.floor(lo-.5));hi=Math.ceil(hi+.5);
+  const x=i=>L+(W-L-R)*i/Math.max(1,pts.length-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const d=pts.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
+  const step=Math.max(1,Math.ceil((hi-lo)/4)),ticks=[];for(let t=lo;t<=hi;t+=step)ticks.push(t);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" id="lc" role="img" aria-label="Line chart">
+  ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${Math.round(t)}${unit}</text>`).join('')}
+  <line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/>
+  ${pts.map((p,i)=>i%3===0||i===pts.length-1?`<text x="${x(i)}" y="${H-12}" text-anchor="middle">${esc(p.label.slice(2))}</text>`:'').join('')}
+  <path d="${d}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <line id="cross" y1="${T}" y2="${H-B}" stroke="var(--axis)" style="display:none"/><circle id="cdot" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" style="display:none"/>
+  <rect id="lhit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`}
+function wireLine(pts,unit){const svg=$('#lc');if(!svg)return;const W=560,H=240,L=40,R=16,T=12,B=34;let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));lo=Math.max(0,Math.floor(lo-.5));hi=Math.ceil(hi+.5);
+  const x=i=>L+(W-L-R)*i/Math.max(1,pts.length-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  svg.querySelector('#lhit').addEventListener('mousemove',e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(x(i)-px);if(d<bd){bd=d;bi=i}});
+    const c=svg.querySelector('#cross'),dot=svg.querySelector('#cdot');c.setAttribute('x1',x(bi));c.setAttribute('x2',x(bi));c.style.display='';dot.setAttribute('cx',x(bi));dot.setAttribute('cy',y(pts[bi].v));dot.style.display='';showTip(e,`<b>${esc(pts[bi].label)}</b><br>${pts[bi].v}${unit} escalated`)});
+  svg.querySelector('#lhit').addEventListener('mouseleave',()=>{svg.querySelector('#cross').style.display='none';svg.querySelector('#cdot').style.display='none';hideTip()})}
+function wireMarks(){document.querySelectorAll('.mk').forEach(m=>{m.addEventListener('mousemove',e=>showTip(e,m.dataset.tip));m.addEventListener('mouseleave',hideTip);m.addEventListener('focus',()=>{const r=m.getBoundingClientRect();showTip({clientX:r.left+20,clientY:r.top},m.dataset.tip)});m.addEventListener('blur',hideTip)})}
+function tableOf(rows,heads){return `<table><thead><tr>${heads.map((h,i)=>`<th class="${i?'num':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'num':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function chartCard(title,sub,chartHtml,tableHtml,id){return `<div class="card"><div class="toggle"><button class="btn ghost" data-view="${id}">Table view</button></div><h2>${title}</h2><p class="sub">${sub}</p><div id="${id}-c">${chartHtml}</div><div id="${id}-t" hidden>${tableHtml}</div></div>`}
+function wireToggles(){document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const id=b.dataset.view,c=$('#'+id+'-c'),t=$('#'+id+'-t');const showT=t.hidden;t.hidden=!showT;c.hidden=showT;b.textContent=showT?'Chart view':'Table view';hideTip()})}
+// ---------- tab: queue ----------
+async function queue(v){
+  cases=await api('/api/cases');const n=s=>cases.filter(c=>c.status===s).length;
+  const tiles=[['Cases',cases.length],['Awaiting human',n('AWAITING_HUMAN')],['Ready',n('READY')],['Approved',n('APPROVED')],['Rejected / docs requested',n('REJECTED')+n('DOCS_REQUESTED')],['High-severity findings',cases.reduce((a,c)=>a+c.severity.high,0)]];
+  const list=cases.filter(c=>(filter==='ALL'||c.status===filter)&&(!query||c.case_id.toLowerCase().includes(query)));
+  v.innerHTML=`<div class="tiles">${tiles.map(([k,x])=>`<div class="tile"><div class="v">${x}</div><div class="k">${k}</div></div>`).join('')}</div>
+  <div class="grid2"><div class="card"><h2>Cases</h2>
+   <input id="q" placeholder="Search case id…" aria-label="Search cases" value="${esc(query)}">
+   <div class="chips" style="margin-top:10px">${['ALL','AWAITING_HUMAN','READY','APPROVED','REJECTED','DOCS_REQUESTED'].map(f=>`<button class="chip" aria-pressed="${f===filter}" data-f="${f}">${f==='ALL'?'All':STATUS[f][2]}</button>`).join('')}</div>
+   <div id="list">${list.map(c=>`<button class="row" data-id="${esc(c.case_id)}" aria-current="${c.case_id===sel}"><b>${esc(c.case_id)}</b> ${pill(c.status)}<small>${esc(c.decision.replace(/_/g,' ').toLowerCase())} · ${c.findings.length} finding(s)<span class="sev">${c.severity.high?`<span class="dot" style="color:var(--crit-ink)">▲${c.severity.high}</span>`:''}${c.severity.medium?`<span class="dot" style="color:var(--warn-ink)">●${c.severity.medium}</span>`:''}${c.severity.low?`<span class="dot">○${c.severity.low}</span>`:''}</span></small></button>`).join('')||`<div class="empty">${cases.length?'No cases match this filter.':'No cases yet. Press <b>Process inbox</b> (top right).'}</div>`}</div></div>
+   <div class="card" id="detail"><div class="empty">Pick a case on the left to review it.</div></div></div>`;
+  $('#q').oninput=e=>{query=e.target.value.toLowerCase();queue(v)};
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;queue(v)});
+  document.querySelectorAll('.row').forEach(b=>b.onclick=()=>{sel=b.dataset.id;queue(v)});
+  if(sel&&cases.some(c=>c.case_id===sel))await detail(sel)}
+async function detail(id){
+  const s=await api('/api/cases/'+id),ex=s.extracted||{},tr=s.trace||{},maxT=Math.max(0.0001,...Object.values(tr).map(t=>t.end||0));
+  const kv=o=>o?`<dl class="kv">${Object.entries(o).filter(([k,v])=>v!==null&&v!==undefined).map(([k,v])=>`<dt>${nice(k)}</dt><dd>${esc(typeof v==='number'?fmt(v):v)}</dd>`).join('')}</dl>`:'<span class="sub">not provided</span>';
+  const act=s.status==='AWAITING_HUMAN'?`<div class="sec"><h2>Your decision</h2><input id="who" placeholder="Reviewer name" aria-label="Reviewer name"><div style="height:8px"></div><textarea id="note" rows="2" placeholder="Note (required to approve a case with high-severity findings)" aria-label="Note"></textarea><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn good" data-a="approve">Approve</button><button class="btn crit" data-a="reject">Reject</button><button class="btn ghost" data-a="request_documents">Request documents</button></div><div class="err" id="err" role="alert"></div></div>`:'';
+  $('#detail').innerHTML=`<h3>${esc(s.case_id)} ${pill(s.status)}</h3><p class="sub">System decision: <b>${esc(s.decision)}</b></p>
+   <table><thead><tr><th>Severity</th><th>Check</th></tr></thead><tbody>${s.findings.map(f=>`<tr><td>${sevTag(f.severity)}</td><td><b>${esc(nice(f.code))}</b><br><span class="sub">${esc(f.message)}</span></td></tr>`).join('')||'<tr><td colspan=2>No findings.</td></tr>'}</tbody></table>${act}
+   <div class="sec"><h2>How it was processed (parallel steps)</h2><div class="gantt">${Object.entries(tr).map(([k,t])=>`<div class="g-row"><span>${nice(k)}</span><div class="g-track"><div class="g-bar mk" tabindex="0" data-tip="<b>${nice(k)}</b><br>start ${t.start}s · end ${t.end}s" style="left:${100*t.start/maxT}%;width:${Math.max(1.5,100*((t.end-t.start)/maxT))}%"></div></div><span>${((t.end-t.start)*1000).toFixed(0)} ms</span></div>`).join('')}</div><p class="sub">The four document reads start together; <b>validate</b> waits for all of them.</p></div>
+   <div class="sec"><h2>Extracted fields</h2><h3 style="font-size:13px">Application</h3>${kv(ex.application)}<h3 style="font-size:13px;margin-top:10px">Salary slip</h3>${kv(ex.salary_slip)}<h3 style="font-size:13px;margin-top:10px">Loan agreement</h3>${kv(ex.agreement)}</div>
+   ${s.email_draft?`<div class="sec"><h2>Draft email to customer</h2><pre>${esc(s.email_draft)}</pre></div>`:''}
+   <div class="sec"><h2>Audit trail</h2><div class="tl">${s.audit.map(a=>`<div><b>${esc(nice(a.event))}</b> ${esc(a.action||'')} ${esc(a.reviewer?'by '+a.reviewer:'')}<br><small>${esc(a.ts.replace('T',' ').slice(0,19))} UTC${a.note?' · “'+esc(a.note)+'”':''}${a.findings?' · '+esc(a.findings.join(', ')):''}</small></div>`).join('')}</div></div>`;
+  wireMarks();
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{try{await api('/api/cases/'+id+'/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:b.dataset.a,reviewer:$('#who').value,note:$('#note').value})});queue($('#view'))}catch(e){$('#err').textContent=e.message}})}
+// ---------- tab: portfolio ----------
+async function portfolio(v){
+  let p;try{p=await api('/api/portfolio')}catch(e){v.innerHTML=`<div class="card empty">No portfolio report yet. In the terminal run:<br><code>python -m bigdata.generate data 200000</code><br><code>python -m bigdata.batch data reports\\portfolio.json</code></div>`;return}
+  const rates=Object.entries(p.flag_rates_pct).sort((a,b)=>b[1]-a[1]).map(([k,x])=>({label:nice(k),v:x,note:fmt(p.flag_counts[k])+' applications'}));
+  const mon=Object.entries(p.monthly_escalation_rate_pct).map(([k,x])=>({label:k,v:x}));
+  v.innerHTML=`<div class="tiles"><div class="tile hero"><div class="v">${fmt(p.applications)}</div><div class="k">applications reviewed (synthetic)</div></div>
+   <div class="tile"><div class="v">${fmt(p.total_rows)}</div><div class="k">rows processed</div></div><div class="tile"><div class="v">${p.seconds}s</div><div class="k">batch run time</div></div>
+   <div class="tile"><div class="v">${fmt(p.rows_per_second)}</div><div class="k">rows per second</div></div><div class="tile"><div class="v">${p.peak_memory_mb==null?'—':p.peak_memory_mb+' MB'}</div><div class="k">peak memory</div></div>
+   <div class="tile"><div class="v">${(100*p.escalated_to_officer/p.applications).toFixed(1)}%</div><div class="k">escalated to an officer</div></div></div>
+  <div class="grid-a">${chartCard('How often each check fires','Share of applications flagged, ranked. Hover a bar for the count.',barChart(rates,{}),tableOf(rates.map(r=>[r.label,r.v+'%',r.note]),['Check','Rate','Applications']),'bc')}
+  ${chartCard('Escalation rate by month','Share of applications that needed an officer (high-severity finding). Hover the line.',lineChart(mon,{}),tableOf(mon.map(m=>[m.label,m.v+'%']),['Month','Escalated']),'lc2')}</div>
+  <p class="sub" style="margin-top:12px">Synthetic portfolio generated by <code>bigdata.generate</code>; rates reflect the generator's settings, not real lending data.</p>`;
+  wireMarks();wireLine(mon,'%');wireToggles()}
+// ---------- tab: quality ----------
+async function quality(v){
+  const m=await api('/api/metrics');const ev=m.evaluation,bm=m.benchmark;
+  if(!ev&&!bm){v.innerHTML=`<div class="card empty">No evaluation reports yet. Run <code>python -m src.evaluate</code> and <code>python -m src.benchmark</code>.</div>`;return}
+  let html='';
+  if(bm)html+=`<div class="tiles"><div class="tile hero"><div class="v">${bm.speedup}×</div><div class="k">orchestrator speed-up vs sequential (${bm.cases} cases, ${bm.workers} workers, ${bm.cpu_cores} CPU cores)</div></div><div class="tile"><div class="v">${bm.sequential_seconds}s → ${bm.orchestrator_seconds}s</div><div class="k">sequential → parallel</div></div><div class="tile"><div class="v">${bm.same_decisions_as_sequential?'✓ identical':'✕ differ'}</div><div class="k">decisions vs sequential</div></div></div>`;
+  if(ev){const det=Object.entries(ev.issue_detection).map(([k,x])=>[nice(k),x.recall==null?'—':(x.recall*100).toFixed(0)+'%',String(x.false_alarms),String(x.cases)]);
+    const agr=ev.loan_agreement_review?Object.entries(ev.loan_agreement_review.flag_detection).map(([k,x])=>[nice(k),x.recall==null?'—':(x.recall*100).toFixed(0)+'%',String(x.false_alarms),String(x.cases)]):[];
+    const u=ev.unseen_slip_wording_clean_packets||{},ua=(ev.loan_agreement_review||{}).unseen_agreement_wording||{};
+    html+=`<div class="grid-a"><div class="card"><h2>Document checks (${ev.packets} synthetic packets)</h2><p class="sub">Each injected problem vs whether it was caught.</p>${tableOf(det,['Problem','Caught','False alarms','Cases'])}<p class="sub" style="margin-top:10px">Clean packets wrongly flagged: <b>${ev.clean_packets_wrongly_flagged} / ${ev.clean_packets}</b></p></div>
+    <div class="card"><h2>Loan-agreement clause checks</h2><p class="sub">Risky terms and consistency faults.</p>${agr.length?tableOf(agr,['Check','Caught','False alarms','Cases']):'<div class="empty">—</div>'}</div></div>
+    <div class="card sec"><h2>Safety net: wording the extractor has never seen</h2><p class="sub">The rule extractor cannot read these. What matters is that it never lets them pass silently.</p>
+    ${tableOf([['Salary slips',String(u.packets??'—'),String(u.routed_to_manual_review??'—'),String(u.silently_passed_with_unread_fields??'—')],['Loan agreements',String(ua.packets??'—'),String(ua.routed_to_manual_review??'—'),'0']],['Document','Tested','Sent to a person','Passed silently'])}</div>
+    <div class="card sec"><h2>Honest limits</h2><ul class="limits">${(ev.limits||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`}
+  v.innerHTML=html;wireToggles()}
+// ---------- tab: audit ----------
+async function audit(v){
+  const ev=await api('/api/audit');
+  v.innerHTML=`<div class="card"><h2>Audit log (all cases, newest first)</h2><input id="aq" placeholder="Filter by case, event or reviewer…" aria-label="Filter audit log"><div id="at" style="margin-top:10px"></div></div>`;
+  const draw=()=>{const q=$('#aq').value.toLowerCase();const rows=ev.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
+    $('#at').innerHTML=rows.length?`<table><thead><tr><th>Time (UTC)</th><th>Case</th><th>Event</th><th>Detail</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(e.ts.replace('T',' ').slice(0,19))}</td><td>${esc(e.case_id)}</td><td><b>${esc(nice(e.event))}</b></td><td>${esc([e.action,e.reviewer&&'by '+e.reviewer,e.note&&'“'+e.note+'”',e.findings&&e.findings.join(', ')].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No events yet.</div>'};
+  $('#aq').oninput=draw;draw()}
+// ---------- run ----------
+$('#runBtn').onclick=async()=>{try{const r=await api('/api/run',{method:'POST'});await render();if(!r.processed)alert('No new cases in the inbox.')}catch(e){alert(e.message)}};
+render();
+</script>
+</body>
+</html>

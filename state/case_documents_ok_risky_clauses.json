@@ -1,0 +1,119 @@
+{
+  "case_id": "case_documents_ok_risky_clauses",
+  "status": "APPROVED",
+  "audit": [
+    {
+      "ts": "2026-12-03T05:58:24+00:00",
+      "event": "received",
+      "folder": "sample\\inbox\\case_documents_ok_risky_clauses"
+    },
+    {
+      "ts": "2026-12-03T05:58:24+00:00",
+      "event": "checks_complete",
+      "decision": "READY_FOR_REVIEW_WITH_FLAGS",
+      "findings": [
+        "high_prepayment_penalty",
+        "high_late_fee",
+        "floating_rate_no_cap",
+        "personal_guarantee"
+      ]
+    },
+    {
+      "ts": "2026-12-03T05:58:24+00:00",
+      "event": "paused_for_human"
+    },
+    {
+      "ts": "2026-12-03T06:08:59+00:00",
+      "event": "human_review",
+      "action": "approve",
+      "reviewer": "sakshi kothule",
+      "note": "Income proof checked"
+    }
+  ],
+  "decision": "READY_FOR_REVIEW_WITH_FLAGS",
+  "findings": [
+    {
+      "code": "high_prepayment_penalty",
+      "severity": "medium",
+      "message": "Prepayment penalty 6% is above 4%.",
+      "evidence": {}
+    },
+    {
+      "code": "high_late_fee",
+      "severity": "medium",
+      "message": "Late fee 4% per month is above 2%.",
+      "evidence": {}
+    },
+    {
+      "code": "floating_rate_no_cap",
+      "severity": "medium",
+      "message": "Floating interest rate with no cap clause.",
+      "evidence": {}
+    },
+    {
+      "code": "personal_guarantee",
+      "severity": "low",
+      "message": "Agreement requires a personal guarantee.",
+      "evidence": {}
+    }
+  ],
+  "trace": {
+    "read_application": {
+      "start": 0.0006,
+      "end": 0.1544
+    },
+    "read_salary_slip": {
+      "start": 0.0011,
+      "end": 0.1428
+    },
+    "read_bank": {
+      "start": 0.0014,
+      "end": 0.1575
+    },
+    "read_agreement": {
+      "start": 0.0015,
+      "end": 0.1782
+    },
+    "validate": {
+      "start": 0.1782,
+      "end": 0.249
+    }
+  },
+  "extracted": {
+    "application": {
+      "applicant_name": "Rohan Patil",
+      "pan": "TAMDK9352P",
+      "employer": "Orbit Retail Pvt Ltd",
+      "declared_monthly_income": 87000.0,
+      "loan_amount": 250000.0,
+      "existing_emi": 11000.0,
+      "application_date": "2026-12-02"
+    },
+    "salary_slip": {
+      "employee_name": "Rohan Patil",
+      "pan": "TAMDK9352P",
+      "employer": "Orbit Retail Pvt Ltd",
+      "pay_month": "2026-11",
+      "gross_salary": 87000.0,
+      "net_salary": 76570.0
+    },
+    "agreement": {
+      "borrower": "Rohan Patil",
+      "principal": 250000.0,
+      "interest_rate_pct": 13.37,
+      "rate_type": "floating",
+      "tenure_months": 60,
+      "prepayment_penalty_pct": 6.0,
+      "late_fee_pct_per_month": 4.0,
+      "has_rate_cap": false,
+      "has_personal_guarantee": true,
+      "has_cross_default": false
+    },
+    "bank_salary_credits": [
+      76570.0,
+      76570.0,
+      76570.0
+    ]
+  },
+  "email_draft": null
+}

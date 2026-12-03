@@ -1,0 +1,11 @@
+pydantic>=2
+pdfplumber
+pandas
+openpyxl
+requests
+fastapi
+uvicorn
+python-multipart
+mcp>=2
+pytest
+reportlab

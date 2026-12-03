@@ -1,0 +1,11 @@
+{
+  "data": "SYNTHETIC packets, 4 documents each",
+  "cases": 80,
+  "workers": 2,
+  "cpu_cores": 2,
+  "sequential_seconds": 1.1,
+  "orchestrator_seconds": 0.74,
+  "speedup": 1.48,
+  "same_decisions_as_sequential": true,
+  "note": "speedup depends on core count and on process start-up cost; it is measured on one machine, not a general claim"
+}

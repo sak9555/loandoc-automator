@@ -1,0 +1,131 @@
+{
+  "data": "SYNTHETIC loan packets with known ground truth; extraction is the offline rule extractor",
+  "packets": 300,
+  "field_extraction_accuracy": {
+    "application.applicant_name": 1.0,
+    "application.application_date": 1.0,
+    "application.declared_monthly_income": 1.0,
+    "application.employer": 1.0,
+    "application.existing_emi": 1.0,
+    "application.loan_amount": 1.0,
+    "application.pan": 1.0,
+    "salary_slip.employee_name": 1.0,
+    "salary_slip.employer": 1.0,
+    "salary_slip.gross_salary": 1.0,
+    "salary_slip.net_salary": 1.0,
+    "salary_slip.pan": 1.0,
+    "salary_slip.pay_month": 1.0
+  },
+  "issue_detection": {
+    "name_mismatch": {
+      "recall": 1.0,
+      "false_alarms": 0,
+      "cases": 37
+    },
+    "employer_mismatch": {
+      "recall": 1.0,
+      "false_alarms": 0,
+      "cases": 28
+    },
+    "income_inflated": {
+      "recall": 1.0,
+      "false_alarms": 0,
+      "cases": 41
+    },
+    "salary_not_in_bank": {
+      "recall": 1.0,
+      "false_alarms": 0,
+      "cases": 18
+    },
+    "stale_slip": {
+      "recall": 1.0,
+      "false_alarms": 0,
+      "cases": 30
+    },
+    "pan_mismatch": {
+      "recall": 1.0,
+      "false_alarms": 0,
+      "cases": 39
+    },
+    "missing_salary_slip": {
+      "recall": 1.0,
+      "false_alarms": 0,
+      "cases": 46
+    },
+    "missing_bank_statement": {
+      "recall": 1.0,
+      "false_alarms": 0,
+      "cases": 35
+    }
+  },
+  "unseen_slip_wording_clean_packets": {
+    "packets": 100,
+    "silently_passed_with_unread_fields": 0,
+    "routed_to_manual_review": 100,
+    "read_fully_and_passed": 0
+  },
+  "loan_agreement_review": {
+    "packets": 200,
+    "term_extraction_accuracy": {
+      "borrower": 1.0,
+      "has_cross_default": 1.0,
+      "has_personal_guarantee": 1.0,
+      "has_rate_cap": 1.0,
+      "interest_rate_pct": 1.0,
+      "late_fee_pct_per_month": 1.0,
+      "prepayment_penalty_pct": 1.0,
+      "principal": 1.0,
+      "rate_type": 1.0,
+      "tenure_months": 1.0
+    },
+    "flag_detection": {
+      "high_prepayment_penalty": {
+        "recall": 1.0,
+        "false_alarms": 0,
+        "cases": 86
+      },
+      "high_late_fee": {
+        "recall": 1.0,
+        "false_alarms": 0,
+        "cases": 77
+      },
+      "floating_rate_no_cap": {
+        "recall": 1.0,
+        "false_alarms": 0,
+        "cases": 69
+      },
+      "personal_guarantee": {
+        "recall": 1.0,
+        "false_alarms": 0,
+        "cases": 44
+      },
+      "cross_default": {
+        "recall": 1.0,
+        "false_alarms": 0,
+        "cases": 74
+      },
+      "agreement_principal_mismatch": {
+        "recall": 1.0,
+        "false_alarms": 0,
+        "cases": 31
+      },
+      "agreement_borrower_mismatch": {
+        "recall": 1.0,
+        "false_alarms": 0,
+        "cases": 29
+      }
+    },
+    "unseen_agreement_wording": {
+      "packets": 100,
+      "routed_to_manual_review": 100
+    }
+  },
+  "clean_packets": 107,
+  "clean_packets_wrongly_flagged": 0,
+  "decision_ready_vs_not_accuracy": 1.0,
+  "limits": [
+    "layouts and wording are my own; real salary slips vary far more",
+    "name variants tested: case, middle initial, surname-first; not transliteration or spelling errors",
+    "the LLM extractor is covered by mocked tests only; no live-model accuracy is claimed"
+  ]
+}

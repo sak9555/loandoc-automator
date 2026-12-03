@@ -1,0 +1,42 @@
+{
+  "data": "SYNTHETIC portfolio",
+  "applications": 200000,
+  "total_rows": 2801434,
+  "seconds": 1.0,
+  "rows_per_second": 2715963,
+  "peak_memory_mb": 148,
+  "flag_counts": {
+    "income_inflated": 16180,
+    "stale_slip": 14043,
+    "salary_not_in_bank": 9950,
+    "agreement_principal_mismatch": 5986,
+    "high_prepayment_penalty": 79918,
+    "high_late_fee": 80331,
+    "floating_rate_no_cap": 59724
+  },
+  "flag_rates_pct": {
+    "income_inflated": 8.09,
+    "stale_slip": 7.02,
+    "salary_not_in_bank": 4.97,
+    "agreement_principal_mismatch": 2.99,
+    "high_prepayment_penalty": 39.96,
+    "high_late_fee": 40.17,
+    "floating_rate_no_cap": 29.86
+  },
+  "escalated_to_officer": 30549,
+  "monthly_escalation_rate_pct": {
+    "2025-12": 15.14,
+    "2026-01": 14.75,
+    "2026-02": 15.75,
+    "2026-03": 14.8,
+    "2026-04": 14.95,
+    "2026-05": 15.31,
+    "2026-06": 15.21,
+    "2026-07": 15.68,
+    "2026-08": 15.25,
+    "2026-09": 15.4,
+    "2026-10": 15.47,
+    "2026-11": 15.62,
+    "2026-12": 15.28
+  }
+}
